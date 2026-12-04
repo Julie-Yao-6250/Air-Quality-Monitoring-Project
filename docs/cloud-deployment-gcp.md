@@ -140,6 +140,8 @@ gcloud compute ssh t28-nodered --zone us-west1-b --command "cd ~/t28-cloud && su
 gcloud compute scp --recurse t28-nodered:~/t28-cloud/logs ./t28-logs --zone us-west1-b
 ```
 
+Each row records the time twice: `received_utc` (UTC) and `received_local` in the server's `TZ` (America/Los_Angeles) with its offset, followed by a `tz` column (`PST`/`PDT`). Files written before this change can be converted on the server with `tools/migrate-csv-local-time.js`, which keeps `.bak` copies; see [node-red/cloud/README.md](../node-red/cloud/README.md#csv-logs).
+
 **Updating the flow:** edit in the browser editor and press Deploy; changes are saved on the server. To load the repository version instead, use **Import → select file → Replace** in the editor. Re-running `gcp-deploy.sh` rebuilds the image but keeps the existing flow and broker login.
 
 ## 7. Stopping and cost control

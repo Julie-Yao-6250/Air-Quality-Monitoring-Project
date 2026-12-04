@@ -14,6 +14,7 @@ This folder runs the T28 Node-RED flow on any Linux server: Node-RED with Dashbo
 | `.env.example` | Template for `.env` (never commit `.env`) |
 | `deploy.sh` | Runs on the server: adds swap on small machines, installs Docker, builds and starts |
 | `gcp-deploy.sh` | Runs on your computer: Google Cloud end-to-end deployment |
+| `tools/migrate-csv-local-time.js` | One-off: adds local-time columns to CSV files written before they existed |
 
 ## Manual deployment
 
@@ -41,7 +42,18 @@ This folder runs the T28 Node-RED flow on any Linux server: Node-RED with Dashbo
 ## CSV logs
 
 - Inside the container: `/data/logs/t28-telemetry-YYYY-MM-DD.csv` (one file per local day) and `t28-status-events.csv`.
-- Columns: `received_utc, received_local, device_id, seq, uptime_s, co2_ppm, temperature_c, humidity_pct, pressure_hpa, bmp280_temp_c, temperature_source, stcc4_valid, stcc4_status_flags, bmp280_read_ok, rssi_dbm, ventilation_state, ventilation_alert`.
+- Columns: `received_utc, received_local, tz, device_id, seq, uptime_s, co2_ppm, temperature_c, humidity_pct, pressure_hpa, bmp280_temp_c, temperature_source, stcc4_valid, stcc4_status_flags, bmp280_read_ok, rssi_dbm, ventilation_state, ventilation_alert`.
+- Time columns: `received_utc` is the server receive time in UTC (`2026-12-04T17:10:47.497Z`); `received_local` is the same moment in the `TZ` time zone with its offset (`2026-12-04T09:10:47-08:00`); `tz` is the zone abbreviation (`PST`, or `PDT` in summer). Spreadsheets can sort by either column. `t28-status-events.csv` has `received_utc, received_local, tz, status, retained`.
+- Older files with only UTC (or without `tz`) can be converted with `tools/migrate-csv-local-time.js`. It keeps a `.bak` copy of each file it changes and skips files already converted. On the server:
+
+  ```bash
+  cd ~/t28-cloud
+  sudo docker compose stop node-red
+  sudo docker compose run --rm --no-deps -v $PWD/tools:/tools --entrypoint node node-red /tools/migrate-csv-local-time.js
+  sudo docker compose start node-red
+  ```
+
+  Optional arguments: `[log_dir] [time_zone]`, defaults `/data/logs` and `$TZ` (America/Los_Angeles).
 - Download in a browser at `https://<SITE_HOST>/csv`, or copy them out: `sudo docker compose cp node-red:/data/logs ./logs`.
 
 ## Common commands

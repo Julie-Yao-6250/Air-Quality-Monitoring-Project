@@ -34,11 +34,11 @@ Grading criteria for the Week 10 demo: **end-to-end system works live, security 
    - The number of offline/online events in `t28-status-events.csv`.
 3. Plot overnight CO₂ in a spreadsheet and keep a screenshot as evidence of continuous operation.
 
-Quick summary (column 4 = `seq`, column 12 = `stcc4_valid`):
+Quick summary (column 5 = `seq`, column 13 = `stcc4_valid`):
 
 ```bash
 f=~/Downloads/t28-telemetry-2026-12-04.csv
-awk -F, 'NR>1{n++; if($12=="true")v++; if(p && $4!=p+1)g++; p=$4} END{print n" rows, "v" valid CO2, "g+0" seq gaps"}' "$f"
+awk -F, 'NR>1{n++; if($13=="true")v++; if(p && $5!=p+1)g++; p=$5} END{print n" rows, "v" valid CO2, "g+0" seq gaps"}' "$f"
 ```
 
 ### A4. Alarm test (about 5 minutes)

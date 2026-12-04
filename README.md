@@ -67,7 +67,7 @@ I²C runs on SDA 21 / SCL 22 at 100 kHz. Power the board from a 5 V wall adapter
 | Wi-Fi SSID/password, broker hostname, MQTT username/password | Not in code. Entered over USB serial and stored in the board's NVS (see Firmware below). |
 | Broker root certificate | `include/broker_ca.h` |
 | Dashboard gauge bands and notification text | Function node "Board light, gauge values, notifications" (`BANDS`) **and** the matching segments of the three gauge nodes |
-| CSV folder and time zone | `T28_LOG_DIR`, `TZ` in `node-red/cloud/docker-compose.yml` |
+| CSV folder and time zone (used for file dates and the `received_local` column) | `T28_LOG_DIR`, `TZ` in `node-red/cloud/docker-compose.yml` |
 | Server hostname, Node-RED login, credential encryption key | `node-red/cloud/.env` (created by the deploy script, never committed; template in `.env.example`) |
 | Login and access rules for the editor, dashboard and CSV page | `node-red/cloud/settings.js` |
 | Cloud VM name, region, zone | `NAME`, `REGION`, `ZONE` variables at the top of `node-red/cloud/gcp-deploy.sh` |
@@ -100,7 +100,7 @@ pio device monitor -e esp32dev
 
 - Deploy or redeploy: see [docs/cloud-deployment-gcp.md](docs/cloud-deployment-gcp.md). One command (`node-red/cloud/gcp-deploy.sh`) creates an Always Free e2-micro VM and starts Node-RED behind HTTPS.
 - Dashboard `/t28/workshop`: a board light that follows the same rule as the LEDs, CO₂ / temperature / humidity gauges with red, yellow and green bands, a pop-up notification whenever a reading changes band, latest values, device status, and one-hour trend charts.
-- CSV `/csv`: one file per day, `t28-telemetry-YYYY-MM-DD.csv`, plus `t28-status-events.csv` for online/offline events. Columns include `seq` (+1 every 30 s) and `uptime_s`, so gaps or reboots during unattended runs are easy to spot.
+- CSV `/csv`: one file per day, `t28-telemetry-YYYY-MM-DD.csv`, plus `t28-status-events.csv` for online/offline events. Each row has the UTC time, the local time with its offset (for example `2026-12-04T09:10:47-08:00`) and the zone (`PST`/`PDT`). Columns include `seq` (+1 every 30 s) and `uptime_s`, so gaps or reboots during unattended runs are easy to spot.
 - The editor, dashboard and CSV page all require a login and are served only over HTTPS.
 - Teammates: see [docs/team-access.md](docs/team-access.md). Live addresses and passwords are shared privately, never in this repository.
 
