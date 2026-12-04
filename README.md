@@ -48,8 +48,9 @@ I²C runs on SDA 21 / SCL 22 at 100 kHz. Power the board from a 5 V wall adapter
 | STCC4 CO₂ / SHT41 temperature and humidity measurement | Every 2.5 s (single-shot; result read 600 ms after the trigger) | `AIR_PERIOD_MS`, `AIR_CONVERSION_MS` in `src/main.cpp` |
 | STCC4 warm-up after (re)start, readings marked invalid | 10 s | `STCC4_WARMUP_MS` in `src/main.cpp` |
 | Sample: BMP280 read, alarm check, serial log line | Every 5 s (uses the latest STCC4 result if it is at most 6 s old) | `SAMPLE_MS` in `include/project_config.h` |
-| Board alarm (red LED + beep) | After 3 consecutive high samples, so at least 15 s | `SAMPLES_TO_WARN`, `CO2_WARN_PPM` (1000), `TEMP_WARN_C` (30) in `include/project_config.h` |
-| OLED and LED refresh | Every 1 s | `loop()` in `src/main.cpp` |
+| Early warning (yellow LED blinking + one chirp) | After 3 consecutive samples ≥ 800 ppm CO₂ or ≥ 27 °C, so at least 15 s | `CO2_NOTICE_PPM`, `TEMP_NOTICE_C` in `include/project_config.h` |
+| Board alarm (red LED + 3 beeps) | After 3 consecutive samples ≥ 1000 ppm CO₂ or ≥ 30 °C; the 3 beeps repeat every 15 s while the alarm lasts | `SAMPLES_TO_WARN`, `CO2_WARN_PPM`, `TEMP_WARN_C`, `ALARM_REPEAT_MS` (0 = beep once), `BUZZER_HZ` in `include/project_config.h` |
+| OLED refresh / LED refresh | Every 1 s / every 100 ms (warning blink 1 Hz) | `loop()` and `updateLeds()` in `src/main.cpp` |
 | MQTT publish → dashboard update → one CSV row | Every 30 s | `PUBLISH_MS` in `include/project_config.h` |
 | New CSV file | Daily at local midnight (America/Los_Angeles) | `TZ` in `node-red/cloud/docker-compose.yml` |
 | Dashboard "no data" warning (light turns yellow) | After 75 s without telemetry | Trigger node "75 s since last reading" and the Board light template in the flow |
@@ -84,7 +85,14 @@ pio device monitor -e esp32dev
 
 **Telemetry** goes to `iot/T28/project/telemetry` as JSON (`schema_version: 1`) with CO₂, temperature (SHT41, or BMP280 as a fallback), humidity, pressure, sensor status, RSSI and ventilation state. Online/offline status goes to `iot/T28/project/status` (retained; the MQTT last will is `offline`).
 
-**Board LEDs:** red = ventilate (alarm); yellow = a sensor reading is missing or the network/publish failed; green = all readings valid and the last publish succeeded.
+**Board LEDs and buzzer:**
+
+| State | LED | Buzzer | Telemetry `ventilation.state` |
+|---|---|---|---|
+| Alarm: CO₂ ≥ 1000 ppm or ≥ 30 °C, 3 samples in a row | Red | 3 beeps, repeated every 15 s while it lasts | `ventilate` |
+| Early warning: CO₂ ≥ 800 ppm or ≥ 27 °C, 3 samples in a row | Yellow, blinking | One chirp when it starts | `warning` |
+| Fault: a sensor reading missing, or network/publish failed | Yellow, solid | — | `unknown` if CO₂ is missing |
+| Normal: all readings valid, last publish succeeded | Green | — | `normal` |
 
 **STCC4 notes:** the firmware sends the sensor commands itself because the Adafruit library reads the result without the 1 ms gap the sensor needs on the ESP32. It uses single-shot mode because continuous mode stopped returning data on this board while Wi-Fi was active. After 3 failed reads in a row it restarts the sensor.
 

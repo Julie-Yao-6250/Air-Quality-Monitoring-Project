@@ -163,11 +163,11 @@ The **Air quality at a glance** section has a board light, three gauges and pop-
 
 | Light | Condition |
 |---|---|
-| Red | Ventilation alarm: CO₂ ≥ 1000 ppm or temperature ≥ 30 °C for 3 samples in a row |
-| Green | STCC4 and BMP280 readings valid and the message was published |
-| Yellow | A sensor reading is missing, or no telemetry for more than 75 s (device or network offline) |
+| Red | Ventilation alarm: CO₂ ≥ 1000 ppm or temperature ≥ 30 °C for 3 samples in a row (board: red LED, 3 beeps every 15 s) |
+| Yellow | Early warning: CO₂ ≥ 800 ppm or temperature ≥ 27 °C for 3 samples in a row (board: blinking yellow LED, one chirp); or a sensor reading is missing (board: solid yellow); or no telemetry for more than 75 s |
+| Green | STCC4 and BMP280 readings valid, no warning, message published |
 
-**Gauge bands** (single reading; the board has one alarm level, so the yellow warning bands exist only on the dashboard):
+**Gauge bands** (single reading). The board's early warning uses the upper yellow bands for CO₂ (800) and temperature (27); the low bands and the humidity bands exist only on the dashboard:
 
 | Reading | Red | Yellow | Green | Yellow | Red |
 |---|---|---|---|---|---|

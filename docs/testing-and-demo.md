@@ -44,8 +44,8 @@ awk -F, 'NR>1{n++; if($12=="true")v++; if(p && $4!=p+1)g++; p=$4} END{print n" r
 ### A4. Alarm test (about 5 minutes)
 
 1. Breathe slowly toward the sensor for 10–20 s (or put it in a bag and breathe into the opening).
-2. When CO₂ passes 800 ppm, the dashboard shows a yellow ⚠️ notification and the CO₂ gauge enters the yellow band.
-3. After CO₂ passes 1000 ppm for **3 consecutive samples (about 15 s)**: red LED, one beep, OLED shows `Air: ventilate`; a red 🚨 notification appears.
+2. When CO₂ passes 800 ppm, the dashboard shows a yellow ⚠️ notification and the CO₂ gauge enters the yellow band. After 3 consecutive samples (about 15 s) the board's yellow LED starts blinking, the buzzer chirps once, and the OLED shows `Air: warning`.
+3. After CO₂ passes 1000 ppm for **3 consecutive samples (about 15 s)**: red LED, 3 beeps (repeated every 15 s while it lasts), OLED shows `Air: ventilate`; a red 🚨 notification appears.
 4. Within 30 s the dashboard board light turns red and Ventilation shows **Ventilate**.
 5. When CO₂ drops, the red LED turns off, the status returns to Normal, and a green ✅ notification appears.
 6. Time how long it takes from breathing to the dashboard change; you will use it in the demo.
@@ -76,7 +76,7 @@ awk -F, 'NR>1{n++; if($12=="true")v++; if(p && $4!=p+1)g++; p=$4} END{print n" r
 |---|---|---|---|
 | 0:00–0:45 | Member A | Problem: remind people to ventilate when workshop CO₂ or temperature is too high. Walk through the hardware: ESP32, STCC4 + SHT41, BMP280, OLED, LEDs, buzzer, ATECC608A | Context |
 | 0:45–1:30 | Member A | Architecture: ESP32 → (Wi-Fi, MQTT over TLS 8883) → EMQX → (TLS, read-only account) → Node-RED on Google Cloud → dashboard + CSV. The local alarm works without the network | Design |
-| 1:30–3:30 | Member B | **Live end-to-end:** OLED readings → same readings and rising `#seq` on the dashboard → breathe on the sensor → yellow then red notification, red LED and beep → dashboard shows Ventilate → open `/csv` and show the new rows → overnight chart proves it ran with the laptop off | End-to-end |
+| 1:30–3:30 | Member B | **Live end-to-end:** OLED readings → same readings and rising `#seq` on the dashboard → breathe on the sensor → blinking yellow LED + chirp and a yellow notification, then red LED + repeated beeps and a red notification → dashboard shows Ventilate → open `/csv` and show the new rows → overnight chart proves it ran with the laptop off | End-to-end |
 | 3:30–5:30 | Member C | **Security mitigations** (B3), each with live evidence | Security |
 | 5:30–7:00 | Member D | **Design trade-offs** (B4) | Design |
 | 7:00– | Everyone | Questions | Individual |

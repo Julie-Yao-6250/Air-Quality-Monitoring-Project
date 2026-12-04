@@ -27,9 +27,9 @@ PubSubClient mqtt(tls);
 Credentials creds{};
 BootProvision provisioning;
 bool configured = false, airStarted = false, bmpStarted = false, displayReady = false;
-uint8_t hotSamples = 0, highCo2Samples = 0, airReadFailures = 0;
+uint8_t hotSamples = 0, highCo2Samples = 0, airReadFailures = 0, warmSamples = 0, stuffySamples = 0;
 uint32_t airStartedAt = 0;
-bool alarmActive = false;
+bool alarmActive = false, noticeActive = false;
 uint32_t seq = 0;
 bool lastPublishOk = false;
 uint32_t lastPublishAt = 0;
@@ -53,8 +53,25 @@ const char* temperatureSource() {
   return sample.airValid ? "sht41" : sample.bmpValid ? "bmp280" : "unavailable";
 }
 
+// Non-blocking buzzer: queue short beeps, played from loop().
+uint8_t beepsQueued = 0;
+uint32_t nextBeepAt = 0, lastAlarmBeepAt = 0;
+void queueBeeps(uint8_t count) { if (count > beepsQueued) beepsQueued = count; }
+void updateBuzzer() {
+  if (alarmActive && ALARM_REPEAT_MS && millis() - lastAlarmBeepAt >= ALARM_REPEAT_MS) {
+    lastAlarmBeepAt = millis();
+    queueBeeps(3);
+  }
+  if (beepsQueued && (int32_t)(millis() - nextBeepAt) >= 0) {
+    tone(BUZZER_PIN, BUZZER_HZ, 120);
+    --beepsQueued;
+    nextBeepAt = millis() + 250;
+  }
+}
+
 const char* ventilationState() {
   if (alarmActive) return "ventilate";
+  if (noticeActive) return "warning";
   return sample.airValid ? "normal" : "unknown";
 }
 
@@ -220,9 +237,14 @@ void takeSample() {
   };
   highCo2Samples = countHigh(highCo2Samples, sample.airValid && sample.co2 >= CO2_WARN_PPM);
   hotSamples = countHigh(hotSamples, isfinite(temperatureValue()) && temperatureValue() >= TEMP_WARN_C);
+  stuffySamples = countHigh(stuffySamples, sample.airValid && sample.co2 >= CO2_NOTICE_PPM);
+  warmSamples = countHigh(warmSamples, isfinite(temperatureValue()) && temperatureValue() >= TEMP_NOTICE_C);
   const bool warn = highCo2Samples >= SAMPLES_TO_WARN || hotSamples >= SAMPLES_TO_WARN;
-  if (warn && !alarmActive) tone(BUZZER_PIN, 2000, 200);
+  const bool notice = !warn && (stuffySamples >= SAMPLES_TO_WARN || warmSamples >= SAMPLES_TO_WARN);
+  if (warn && !alarmActive) { queueBeeps(3); lastAlarmBeepAt = millis(); }  // alarm: 3 beeps, repeats
+  else if (notice && !noticeActive && !alarmActive) queueBeeps(1);         // warning: one chirp
   alarmActive = warn;
+  noticeActive = notice;
 
   char co2[12] = "--", temp[16] = "--", rh[16] = "--";
   char pressure[16] = "--", bmpTemp[16] = "--";
@@ -244,14 +266,22 @@ void takeSample() {
                 mqtt.connected() ? "up" : "down");
 }
 
+// LEDs: red = alarm; yellow blinking = early warning (800-1000 ppm or 27-30 C);
+// yellow solid = sensor/network fault; green = all good.
+void updateLeds() {
+  const bool mqttUp = WiFi.status() == WL_CONNECTED && mqtt.connected();
+  const bool red = alarmActive;
+  const bool healthy = sample.airValid && sample.bmpValid && mqttUp && lastPublishOk;
+  const bool blinkOn = (millis() / 500) % 2 == 0;
+  const bool yellow = !red && (!healthy || (noticeActive && blinkOn));
+  digitalWrite(LED_RED, red ? HIGH : LOW);
+  digitalWrite(LED_YELLOW, yellow ? HIGH : LOW);
+  digitalWrite(LED_GREEN, !red && healthy && !noticeActive ? HIGH : LOW);
+}
+
 void updateIndicators() {
   const bool wifiUp = WiFi.status() == WL_CONNECTED;
   const bool mqttUp = wifiUp && mqtt.connected();
-  const bool red = alarmActive;
-  const bool healthy = sample.airValid && sample.bmpValid && mqttUp && lastPublishOk;
-  digitalWrite(LED_RED, red ? HIGH : LOW);
-  digitalWrite(LED_YELLOW, !red && !healthy ? HIGH : LOW);
-  digitalWrite(LED_GREEN, !red && healthy ? HIGH : LOW);
   if (!displayReady) return;
 
   oled.clearDisplay();
@@ -447,6 +477,9 @@ void loop() {
   if (now - lastSample >= SAMPLE_MS) { lastSample = now; takeSample(); }
   if (now - lastPublish >= PUBLISH_MS) { lastPublish = now; publishSample(); }
   maintainNetwork();
+  updateBuzzer();
+  static uint32_t lastLeds = 0;
+  if (millis() - lastLeds >= 100) { lastLeds = millis(); updateLeds(); }
   static uint32_t lastDraw = 0;
   if (millis() - lastDraw >= 1000) {
     lastDraw = millis();

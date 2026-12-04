@@ -16,4 +16,10 @@ constexpr uint32_t SAMPLE_MS = 5000, PUBLISH_MS = 30000;
 constexpr uint16_t CO2_WARN_PPM = 1000;
 constexpr float TEMP_WARN_C = 30.0f;
 constexpr uint8_t SAMPLES_TO_WARN = 3;
+// Early-warning band (yellow LED blinking + one chirp), same 3-sample rule.
+constexpr uint16_t CO2_NOTICE_PPM = 800;
+constexpr float TEMP_NOTICE_C = 27.0f;
+// Buzzer: alarm beeps 3 times on entry and repeats every ALARM_REPEAT_MS while active (0 = once only).
+constexpr uint32_t ALARM_REPEAT_MS = 15000;
+constexpr uint16_t BUZZER_HZ = 2000;
 }
