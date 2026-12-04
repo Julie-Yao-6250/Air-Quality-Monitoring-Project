@@ -1,0 +1,1251 @@
+[
+    {
+        "id": "fab151ee2c393443",
+        "type": "tab",
+        "label": "T28 Workshop",
+        "disabled": false,
+        "info": "Workshop ventilation monitor • MQTT over TLS"
+    },
+    {
+        "id": "a15d2225dfd5edb3",
+        "type": "ui-base",
+        "name": "T28 Workshop",
+        "path": "/t28",
+        "appIcon": "",
+        "includeClientData": false,
+        "acceptsClientConfig": [],
+        "showPathInSidebar": false,
+        "headerContent": "page",
+        "navigationStyle": "default",
+        "titleBarStyle": "default",
+        "showReconnectNotification": true,
+        "notificationDisplayTime": 1,
+        "showDisconnectNotification": true,
+        "allowInstall": false
+    },
+    {
+        "id": "d38efbf7ab7cb4f5",
+        "type": "ui-theme",
+        "name": "Workshop",
+        "colors": {
+            "surface": "#17443e",
+            "primary": "#197063",
+            "bgPage": "#f1f5f3",
+            "groupBg": "#ffffff",
+            "groupOutline": "#d9e4df"
+        },
+        "sizes": {
+            "density": "default",
+            "pagePadding": "12px",
+            "groupGap": "12px",
+            "groupBorderRadius": "6px",
+            "widgetGap": "12px"
+        }
+    },
+    {
+        "id": "b043ca0d7e94ee40",
+        "type": "ui-page",
+        "name": "Workshop air quality",
+        "ui": "a15d2225dfd5edb3",
+        "path": "/workshop",
+        "icon": "weather-windy",
+        "layout": "grid",
+        "theme": "d38efbf7ab7cb4f5",
+        "breakpoints": [
+            {
+                "name": "Default",
+                "px": 0,
+                "cols": 3
+            },
+            {
+                "name": "Tablet",
+                "px": 576,
+                "cols": 6
+            },
+            {
+                "name": "Small Desktop",
+                "px": 768,
+                "cols": 9
+            },
+            {
+                "name": "Desktop",
+                "px": 1024,
+                "cols": 12
+            }
+        ],
+        "order": 1,
+        "className": "",
+        "visible": "true",
+        "disabled": "false"
+    },
+    {
+        "id": "44e4b8d1a06572ff",
+        "type": "ui-group",
+        "name": "Latest measurements",
+        "page": "b043ca0d7e94ee40",
+        "width": 6,
+        "height": 1,
+        "order": 2,
+        "showTitle": true,
+        "className": "",
+        "visible": "true",
+        "disabled": "false",
+        "groupType": "default",
+        "keepLoaded": false,
+        "tab": ""
+    },
+    {
+        "id": "e4d51f6765fddb15",
+        "type": "ui-group",
+        "name": "Device & connection",
+        "page": "b043ca0d7e94ee40",
+        "width": 6,
+        "height": 1,
+        "order": 3,
+        "showTitle": true,
+        "className": "",
+        "visible": "true",
+        "disabled": "false",
+        "groupType": "default",
+        "keepLoaded": false,
+        "tab": ""
+    },
+    {
+        "id": "6357c1205227db3b",
+        "type": "ui-group",
+        "name": "Past hour",
+        "page": "b043ca0d7e94ee40",
+        "width": 12,
+        "height": 1,
+        "order": 4,
+        "showTitle": true,
+        "className": "",
+        "visible": "true",
+        "disabled": "false",
+        "groupType": "default",
+        "keepLoaded": false,
+        "tab": ""
+    },
+    {
+        "id": "eb71630e70e8d97b",
+        "type": "tls-config",
+        "name": "Verify MQTT server certificate",
+        "cert": "",
+        "key": "",
+        "ca": "",
+        "certname": "",
+        "keyname": "",
+        "caname": "",
+        "servername": "",
+        "verifyservercert": true,
+        "alpnprotocol": ""
+    },
+    {
+        "id": "9f2e267525186812",
+        "type": "mqtt-broker",
+        "name": "T28 EMQX · enter hostname and reader account",
+        "broker": "",
+        "port": "8883",
+        "tls": "eb71630e70e8d97b",
+        "clientid": "",
+        "autoConnect": true,
+        "usetls": true,
+        "protocolVersion": "4",
+        "keepalive": "60",
+        "cleansession": true,
+        "autoUnsubscribe": true,
+        "birthTopic": "",
+        "birthQos": "0",
+        "birthRetain": "false",
+        "birthPayload": "",
+        "birthMsg": {},
+        "closeTopic": "",
+        "closeQos": "0",
+        "closeRetain": "false",
+        "closePayload": "",
+        "closeMsg": {},
+        "willTopic": "",
+        "willQos": "0",
+        "willRetain": "false",
+        "willPayload": "",
+        "willMsg": {},
+        "userProps": "",
+        "sessionExpiry": ""
+    },
+    {
+        "id": "ce70195cdc90d981",
+        "type": "mqtt in",
+        "z": "fab151ee2c393443",
+        "name": "T28 telemetry",
+        "topic": "iot/T28/project/telemetry",
+        "qos": "1",
+        "datatype": "json",
+        "broker": "9f2e267525186812",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 140,
+        "y": 120,
+        "wires": [
+            [
+                "237cdc6acbd12a81",
+                "t28-telemetry-debug",
+                "t28-csv-format",
+                "t28-glance-fn"
+            ]
+        ]
+    },
+    {
+        "id": "89c39475ece63f93",
+        "type": "mqtt in",
+        "z": "fab151ee2c393443",
+        "name": "T28 status",
+        "topic": "iot/T28/project/status",
+        "qos": "1",
+        "datatype": "utf8",
+        "broker": "9f2e267525186812",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 140,
+        "y": 530,
+        "wires": [
+            [
+                "bd2ad983ce1da9b0",
+                "t28-status-debug",
+                "t28-csv-status"
+            ]
+        ]
+    },
+    {
+        "id": "237cdc6acbd12a81",
+        "type": "function",
+        "name": "Read T28 project sample",
+        "z": "fab151ee2c393443",
+        "func": "const p = msg.payload;\nif (!p || p.schema_version !== 1 || p.device_id !== 'T28-main' ||\n    !Number.isSafeInteger(p.seq) || !p.measurements || !p.sensor_status) return null;\nconst m = p.measurements, s = p.sensor_status;\nconst airOK = typeof s.stcc4_valid === 'boolean' ? s.stcc4_valid\n    : s.stcc4_read_ok === true && s.stcc4_status_flags === 0;\nconst bmpOK = s.bmp280_read_ok === true;\nconst airTemperature = airOK && Number.isFinite(m.temperature_c);\nconst bmpTemperature = !airTemperature && bmpOK && Number.isFinite(m.bmp280_temp_c);\nconst temperature = airTemperature ? m.temperature_c : bmpTemperature ? m.bmp280_temp_c : null;\nconst temperatureSource = airTemperature ? 'SHT41' : bmpTemperature ? 'BMP280' : 'unavailable';\nconst values = [airOK && m.co2_ppm, temperature,\n                airOK && m.humidity_pct, bmpOK && m.pressure_hpa];\nconst units = ['ppm', '°C', '%', 'hPa'];\nconst precisions = [0, 1, 1, 1];\nconst messages = values.map((v, i) => ({payload: Number.isFinite(v)\n    ? v.toFixed(precisions[i]) + ' ' + units[i] : 'Unavailable'}));\nif (Number.isFinite(temperature)) messages[1].payload += ' · ' + temperatureSource;\nconst state = p.ventilation?.state;\nconst allAir = values.slice(0,3).every(Number.isFinite);\nmessages.push({payload: allAir && state === 'normal' ? 'Normal' :\n    state === 'ventilate' && (airOK || Number.isFinite(temperature)) ? 'Ventilate' : 'Unknown'});\nmessages.push({payload: new Date().toLocaleString() + ' · #' + p.seq});\nconst rssi = p.network?.rssi_dbm;\nmessages.push({payload: 'Air: ' + (allAir ? 'OK' : 'check') + ' · Temp: ' + temperatureSource + ' · BMP: ' +\n    (Number.isFinite(values[3]) ? 'OK' : 'check') + (Number.isFinite(rssi) ? ' · ' + rssi + ' dBm' : '')});\nmessages.push({payload: true});\nvalues.forEach((v, i) => messages.push(Number.isFinite(v) ? {payload: v, topic: units[i]} : null));\nreturn messages;",
+        "outputs": 12,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 380,
+        "y": 170,
+        "wires": [
+            [
+                "02b429ae74b3bd35"
+            ],
+            [
+                "c56c356fc4c5a4d4"
+            ],
+            [
+                "7d89cdd4951a4cd7"
+            ],
+            [
+                "5e8c725dac007406"
+            ],
+            [
+                "8e037b3c79498475"
+            ],
+            [
+                "0aa1034248c8840e"
+            ],
+            [
+                "c451f7b51bc8dd39"
+            ],
+            [
+                "61bc016bed9c51a9"
+            ],
+            [
+                "82cf0578aa69a24f"
+            ],
+            [
+                "025ed0eff57e44ef"
+            ],
+            [
+                "10898721af541a4a"
+            ],
+            [
+                "45a9f7db411a5686"
+            ]
+        ]
+    },
+    {
+        "id": "bd2ad983ce1da9b0",
+        "type": "function",
+        "name": "Read retained device status",
+        "z": "fab151ee2c393443",
+        "func": "if (!['online','offline'].includes(msg.payload)) return null;\nreturn {payload: msg.payload === 'online' ? 'Online' : 'Offline'};",
+        "outputs": 1,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 380,
+        "y": 530,
+        "wires": [
+            [
+                "d0627eb82be129bc"
+            ]
+        ]
+    },
+    {
+        "id": "61bc016bed9c51a9",
+        "type": "trigger",
+        "z": "fab151ee2c393443",
+        "name": "75 s since last reading",
+        "op1": "Receiving",
+        "op2": "No reading for 75 s",
+        "op1type": "str",
+        "op2type": "str",
+        "duration": "75",
+        "extend": true,
+        "overrideDelay": false,
+        "units": "s",
+        "reset": "",
+        "bytopic": "all",
+        "topic": "topic",
+        "outputs": 1,
+        "x": 615,
+        "y": 400,
+        "wires": [
+            [
+                "418d2626afd9158d"
+            ]
+        ]
+    },
+    {
+        "id": "02b429ae74b3bd35",
+        "type": "ui-text",
+        "z": "fab151ee2c393443",
+        "group": "44e4b8d1a06572ff",
+        "order": 1,
+        "width": 6,
+        "height": 1,
+        "name": "CO₂",
+        "label": "CO₂",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "style": false,
+        "font": "",
+        "fontSize": 16,
+        "color": "#717171",
+        "wrapText": true,
+        "className": "",
+        "value": "payload",
+        "valueType": "msg",
+        "x": 886,
+        "y": 60,
+        "wires": []
+    },
+    {
+        "id": "c56c356fc4c5a4d4",
+        "type": "ui-text",
+        "z": "fab151ee2c393443",
+        "group": "44e4b8d1a06572ff",
+        "order": 2,
+        "width": 6,
+        "height": 1,
+        "name": "Temperature",
+        "label": "Temperature",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "style": false,
+        "font": "",
+        "fontSize": 16,
+        "color": "#717171",
+        "wrapText": true,
+        "className": "",
+        "value": "payload",
+        "valueType": "msg",
+        "x": 886,
+        "y": 105,
+        "wires": []
+    },
+    {
+        "id": "7d89cdd4951a4cd7",
+        "type": "ui-text",
+        "z": "fab151ee2c393443",
+        "group": "44e4b8d1a06572ff",
+        "order": 3,
+        "width": 6,
+        "height": 1,
+        "name": "Relative humidity",
+        "label": "Relative humidity",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "style": false,
+        "font": "",
+        "fontSize": 16,
+        "color": "#717171",
+        "wrapText": true,
+        "className": "",
+        "value": "payload",
+        "valueType": "msg",
+        "x": 886,
+        "y": 150,
+        "wires": []
+    },
+    {
+        "id": "5e8c725dac007406",
+        "type": "ui-text",
+        "z": "fab151ee2c393443",
+        "group": "44e4b8d1a06572ff",
+        "order": 4,
+        "width": 6,
+        "height": 1,
+        "name": "Air pressure",
+        "label": "Air pressure",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "style": false,
+        "font": "",
+        "fontSize": 16,
+        "color": "#717171",
+        "wrapText": true,
+        "className": "",
+        "value": "payload",
+        "valueType": "msg",
+        "x": 886,
+        "y": 195,
+        "wires": []
+    },
+    {
+        "id": "8e037b3c79498475",
+        "type": "ui-text",
+        "z": "fab151ee2c393443",
+        "group": "44e4b8d1a06572ff",
+        "order": 5,
+        "width": 6,
+        "height": 1,
+        "name": "Ventilation",
+        "label": "Ventilation",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "style": false,
+        "font": "",
+        "fontSize": 16,
+        "color": "#717171",
+        "wrapText": true,
+        "className": "",
+        "value": "payload",
+        "valueType": "msg",
+        "x": 886,
+        "y": 240,
+        "wires": []
+    },
+    {
+        "id": "d0627eb82be129bc",
+        "type": "ui-text",
+        "z": "fab151ee2c393443",
+        "group": "e4d51f6765fddb15",
+        "order": 1,
+        "width": 6,
+        "height": 1,
+        "name": "Last device status",
+        "label": "Last device status",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "style": false,
+        "font": "",
+        "fontSize": 16,
+        "color": "#717171",
+        "wrapText": true,
+        "className": "",
+        "value": "payload",
+        "valueType": "msg",
+        "x": 886,
+        "y": 285,
+        "wires": []
+    },
+    {
+        "id": "418d2626afd9158d",
+        "type": "ui-text",
+        "z": "fab151ee2c393443",
+        "group": "e4d51f6765fddb15",
+        "order": 2,
+        "width": 6,
+        "height": 1,
+        "name": "Telemetry",
+        "label": "Telemetry",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "style": false,
+        "font": "",
+        "fontSize": 16,
+        "color": "#717171",
+        "wrapText": true,
+        "className": "",
+        "value": "payload",
+        "valueType": "msg",
+        "x": 886,
+        "y": 330,
+        "wires": []
+    },
+    {
+        "id": "0aa1034248c8840e",
+        "type": "ui-text",
+        "z": "fab151ee2c393443",
+        "group": "e4d51f6765fddb15",
+        "order": 3,
+        "width": 6,
+        "height": 1,
+        "name": "Last received · sequence",
+        "label": "Last received · sequence",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "style": false,
+        "font": "",
+        "fontSize": 16,
+        "color": "#717171",
+        "wrapText": true,
+        "className": "",
+        "value": "payload",
+        "valueType": "msg",
+        "x": 886,
+        "y": 375,
+        "wires": []
+    },
+    {
+        "id": "c451f7b51bc8dd39",
+        "type": "ui-text",
+        "z": "fab151ee2c393443",
+        "group": "e4d51f6765fddb15",
+        "order": 4,
+        "width": 6,
+        "height": 1,
+        "name": "Sensors · Wi-Fi",
+        "label": "Sensors · Wi-Fi",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "style": false,
+        "font": "",
+        "fontSize": 16,
+        "color": "#717171",
+        "wrapText": true,
+        "className": "",
+        "value": "payload",
+        "valueType": "msg",
+        "x": 886,
+        "y": 420,
+        "wires": []
+    },
+    {
+        "id": "82cf0578aa69a24f",
+        "type": "ui-chart",
+        "z": "fab151ee2c393443",
+        "group": "6357c1205227db3b",
+        "name": "CO₂ trend",
+        "label": "CO₂ (ppm)",
+        "order": 1,
+        "chartType": "line",
+        "category": "topic",
+        "categoryType": "msg",
+        "xAxisLabel": "",
+        "xAxisProperty": "",
+        "xAxisPropertyType": "timestamp",
+        "xAxisType": "time",
+        "xAxisFormat": "",
+        "xAxisFormatType": "auto",
+        "xmin": "",
+        "xmax": "",
+        "yAxisLabel": "",
+        "yAxisProperty": "payload",
+        "yAxisPropertyType": "msg",
+        "ymin": "",
+        "ymax": "",
+        "bins": 10,
+        "action": "append",
+        "stackSeries": false,
+        "pointShape": "circle",
+        "pointRadius": 2,
+        "showLegend": false,
+        "removeOlder": 1,
+        "removeOlderUnit": "3600",
+        "removeOlderPoints": "",
+        "colors": [
+            "#197063"
+        ],
+        "textColor": [
+            "#666666"
+        ],
+        "textColorDefault": true,
+        "gridColor": [
+            "#e5e5e5"
+        ],
+        "gridColorDefault": true,
+        "width": 6,
+        "height": 4,
+        "className": "",
+        "interpolation": "linear",
+        "x": 890,
+        "y": 535,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "025ed0eff57e44ef",
+        "type": "ui-chart",
+        "z": "fab151ee2c393443",
+        "group": "6357c1205227db3b",
+        "name": "Temperature trend",
+        "label": "Temperature (°C)",
+        "order": 2,
+        "chartType": "line",
+        "category": "topic",
+        "categoryType": "msg",
+        "xAxisLabel": "",
+        "xAxisProperty": "",
+        "xAxisPropertyType": "timestamp",
+        "xAxisType": "time",
+        "xAxisFormat": "",
+        "xAxisFormatType": "auto",
+        "xmin": "",
+        "xmax": "",
+        "yAxisLabel": "",
+        "yAxisProperty": "payload",
+        "yAxisPropertyType": "msg",
+        "ymin": "",
+        "ymax": "",
+        "bins": 10,
+        "action": "append",
+        "stackSeries": false,
+        "pointShape": "circle",
+        "pointRadius": 2,
+        "showLegend": false,
+        "removeOlder": 1,
+        "removeOlderUnit": "3600",
+        "removeOlderPoints": "",
+        "colors": [
+            "#be6327"
+        ],
+        "textColor": [
+            "#666666"
+        ],
+        "textColorDefault": true,
+        "gridColor": [
+            "#e5e5e5"
+        ],
+        "gridColorDefault": true,
+        "width": 6,
+        "height": 4,
+        "className": "",
+        "interpolation": "linear",
+        "x": 890,
+        "y": 585,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "10898721af541a4a",
+        "type": "ui-chart",
+        "z": "fab151ee2c393443",
+        "group": "6357c1205227db3b",
+        "name": "Relative humidity trend",
+        "label": "Relative humidity (%)",
+        "order": 3,
+        "chartType": "line",
+        "category": "topic",
+        "categoryType": "msg",
+        "xAxisLabel": "",
+        "xAxisProperty": "",
+        "xAxisPropertyType": "timestamp",
+        "xAxisType": "time",
+        "xAxisFormat": "",
+        "xAxisFormatType": "auto",
+        "xmin": "",
+        "xmax": "",
+        "yAxisLabel": "",
+        "yAxisProperty": "payload",
+        "yAxisPropertyType": "msg",
+        "ymin": "",
+        "ymax": "",
+        "bins": 10,
+        "action": "append",
+        "stackSeries": false,
+        "pointShape": "circle",
+        "pointRadius": 2,
+        "showLegend": false,
+        "removeOlder": 1,
+        "removeOlderUnit": "3600",
+        "removeOlderPoints": "",
+        "colors": [
+            "#36799a"
+        ],
+        "textColor": [
+            "#666666"
+        ],
+        "textColorDefault": true,
+        "gridColor": [
+            "#e5e5e5"
+        ],
+        "gridColorDefault": true,
+        "width": 6,
+        "height": 4,
+        "className": "",
+        "interpolation": "linear",
+        "x": 890,
+        "y": 635,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "45a9f7db411a5686",
+        "type": "ui-chart",
+        "z": "fab151ee2c393443",
+        "group": "6357c1205227db3b",
+        "name": "Air pressure trend",
+        "label": "Air pressure (hPa)",
+        "order": 4,
+        "chartType": "line",
+        "category": "topic",
+        "categoryType": "msg",
+        "xAxisLabel": "",
+        "xAxisProperty": "",
+        "xAxisPropertyType": "timestamp",
+        "xAxisType": "time",
+        "xAxisFormat": "",
+        "xAxisFormatType": "auto",
+        "xmin": "",
+        "xmax": "",
+        "yAxisLabel": "",
+        "yAxisProperty": "payload",
+        "yAxisPropertyType": "msg",
+        "ymin": "",
+        "ymax": "",
+        "bins": 10,
+        "action": "append",
+        "stackSeries": false,
+        "pointShape": "circle",
+        "pointRadius": 2,
+        "showLegend": false,
+        "removeOlder": 1,
+        "removeOlderUnit": "3600",
+        "removeOlderPoints": "",
+        "colors": [
+            "#695899"
+        ],
+        "textColor": [
+            "#666666"
+        ],
+        "textColorDefault": true,
+        "gridColor": [
+            "#e5e5e5"
+        ],
+        "gridColorDefault": true,
+        "width": 6,
+        "height": 4,
+        "className": "",
+        "interpolation": "linear",
+        "x": 890,
+        "y": 685,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "t28-telemetry-debug",
+        "type": "debug",
+        "z": "fab151ee2c393443",
+        "name": "T28 received telemetry",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "x": 400,
+        "y": 700,
+        "wires": []
+    },
+    {
+        "id": "t28-status-debug",
+        "type": "debug",
+        "z": "fab151ee2c393443",
+        "name": "T28 received status",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "x": 400,
+        "y": 750,
+        "wires": []
+    },
+    {
+        "id": "t28-csv-comment",
+        "type": "comment",
+        "z": "fab151ee2c393443",
+        "name": "CSV logging → $T28_LOG_DIR (default /data/logs), one file per local day; download at /csv",
+        "info": "",
+        "x": 330,
+        "y": 820,
+        "wires": []
+    },
+    {
+        "id": "t28-csv-format",
+        "type": "function",
+        "z": "fab151ee2c393443",
+        "name": "Format telemetry CSV row",
+        "func": "const dir = env.get('T28_LOG_DIR') || '/data/logs';\nconst tz = env.get('TZ') || 'America/Los_Angeles';\nconst now = new Date();\n// Local date/time in the logging time zone, e.g. 2026-12-04 and 2026-12-04 21:15:03\nconst local = now.toLocaleString('sv-SE', {timeZone: tz});\nconst day = local.slice(0, 10);\nconst q = v => {\n  if (v === null || v === undefined || (typeof v === 'number' && !Number.isFinite(v))) return '';\n  const t = String(v);\n  return /[\",\\n]/.test(t) ? '\"' + t.replace(/\"/g, '\"\"') + '\"' : t;\n};\nconst p = msg.payload;\nif (!p || p.schema_version !== 1 || p.device_id !== 'T28-main' || !Number.isSafeInteger(p.seq)) return null;\nconst m = p.measurements || {}, s = p.sensor_status || {};\nconst header = ['received_utc','received_local','device_id','seq','uptime_s','co2_ppm',\n  'temperature_c','humidity_pct','pressure_hpa','bmp280_temp_c','temperature_source',\n  'stcc4_valid','stcc4_status_flags','bmp280_read_ok','rssi_dbm','ventilation_state','ventilation_alert'];\nconst row = [now.toISOString(), local, p.device_id, p.seq, p.uptime_s, m.co2_ppm,\n  m.temperature_c, m.humidity_pct, m.pressure_hpa, m.bmp280_temp_c, s.temperature_source,\n  s.stcc4_valid, s.stcc4_status_flags, s.bmp280_read_ok, p.network?.rssi_dbm,\n  p.ventilation?.state, p.ventilation?.alert];\nconst filename = path.join(dir, 't28-telemetry-' + day + '.csv');\nfs.mkdirSync(dir, {recursive: true});\nlet text = row.map(q).join(',');\nif (!fs.existsSync(filename)) text = header.join(',') + '\\n' + text;\nconst count = (context.get('rows') || 0) + 1;\ncontext.set('rows', count);\nnode.status({fill: 'green', shape: 'dot', text: day + ' · ' + count + ' rows since deploy · #' + p.seq});\nreturn {filename, payload: text};\n",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [
+            {
+                "var": "fs",
+                "module": "fs"
+            },
+            {
+                "var": "path",
+                "module": "path"
+            }
+        ],
+        "x": 420,
+        "y": 860,
+        "wires": [
+            [
+                "t28-csv-file"
+            ]
+        ]
+    },
+    {
+        "id": "t28-csv-file",
+        "type": "file",
+        "z": "fab151ee2c393443",
+        "name": "Append telemetry CSV",
+        "filename": "filename",
+        "filenameType": "msg",
+        "appendNewline": true,
+        "createDir": true,
+        "overwriteFile": "false",
+        "encoding": "utf8",
+        "x": 680,
+        "y": 860,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "t28-csv-status",
+        "type": "function",
+        "z": "fab151ee2c393443",
+        "name": "Format status CSV row",
+        "func": "const dir = env.get('T28_LOG_DIR') || '/data/logs';\nconst tz = env.get('TZ') || 'America/Los_Angeles';\nconst now = new Date();\n// Local date/time in the logging time zone, e.g. 2026-12-04 and 2026-12-04 21:15:03\nconst local = now.toLocaleString('sv-SE', {timeZone: tz});\nconst day = local.slice(0, 10);\nconst q = v => {\n  if (v === null || v === undefined || (typeof v === 'number' && !Number.isFinite(v))) return '';\n  const t = String(v);\n  return /[\",\\n]/.test(t) ? '\"' + t.replace(/\"/g, '\"\"') + '\"' : t;\n};\nif (!['online','offline'].includes(msg.payload)) return null;\nconst filename = path.join(dir, 't28-status-events.csv');\nfs.mkdirSync(dir, {recursive: true});\nlet text = [now.toISOString(), local, msg.payload, msg.retain === true].map(q).join(',');\nif (!fs.existsSync(filename)) text = 'received_utc,received_local,status,retained\\n' + text;\nreturn {filename, payload: text};\n",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [
+            {
+                "var": "fs",
+                "module": "fs"
+            },
+            {
+                "var": "path",
+                "module": "path"
+            }
+        ],
+        "x": 420,
+        "y": 910,
+        "wires": [
+            [
+                "t28-csv-status-file"
+            ]
+        ]
+    },
+    {
+        "id": "t28-csv-status-file",
+        "type": "file",
+        "z": "fab151ee2c393443",
+        "name": "Append status CSV",
+        "filename": "filename",
+        "filenameType": "msg",
+        "appendNewline": true,
+        "createDir": true,
+        "overwriteFile": "false",
+        "encoding": "utf8",
+        "x": 680,
+        "y": 910,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "t28-logs-list-in",
+        "type": "http in",
+        "z": "fab151ee2c393443",
+        "name": "",
+        "url": "/csv",
+        "method": "get",
+        "upload": false,
+        "swaggerDoc": "",
+        "x": 150,
+        "y": 980,
+        "wires": [
+            [
+                "t28-logs-list"
+            ]
+        ]
+    },
+    {
+        "id": "t28-logs-list",
+        "type": "function",
+        "z": "fab151ee2c393443",
+        "name": "List CSV files",
+        "func": "const dir = env.get('T28_LOG_DIR') || '/data/logs';\nlet files = [];\ntry { files = fs.readdirSync(dir).filter(f => /^t28-[a-z0-9-]+\\.csv$/.test(f)).sort().reverse(); } catch (e) {}\nconst rows = files.map(f => {\n  const st = fs.statSync(path.join(dir, f));\n  return '<tr><td><a href=\"csv/' + f + '\">' + f + '</a></td><td>' + st.size + ' B</td><td>' +\n    st.mtime.toISOString() + '</td></tr>';\n}).join('');\nmsg.payload = '<!DOCTYPE html><meta charset=\"utf-8\"><title>T28 CSV logs</title>' +\n  '<h1>T28 CSV logs</h1><p>Server time ' + new Date().toISOString() + '</p>' +\n  '<table border=\"1\" cellpadding=\"4\"><tr><th>File</th><th>Size</th><th>Last write (UTC)</th></tr>' +\n  (rows || '<tr><td colspan=\"3\">No logs yet</td></tr>') + '</table>';\nmsg.headers = {'content-type': 'text/html; charset=utf-8'};\nreturn msg;\n",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [
+            {
+                "var": "fs",
+                "module": "fs"
+            },
+            {
+                "var": "path",
+                "module": "path"
+            }
+        ],
+        "x": 400,
+        "y": 980,
+        "wires": [
+            [
+                "t28-logs-resp"
+            ]
+        ]
+    },
+    {
+        "id": "t28-logs-get-in",
+        "type": "http in",
+        "z": "fab151ee2c393443",
+        "name": "",
+        "url": "/csv/:file",
+        "method": "get",
+        "upload": false,
+        "swaggerDoc": "",
+        "x": 160,
+        "y": 1030,
+        "wires": [
+            [
+                "t28-logs-get"
+            ]
+        ]
+    },
+    {
+        "id": "t28-logs-get",
+        "type": "function",
+        "z": "fab151ee2c393443",
+        "name": "Send CSV file",
+        "func": "const dir = env.get('T28_LOG_DIR') || '/data/logs';\nconst name = msg.req.params.file;\nif (!/^t28-[a-z0-9-]+\\.csv$/.test(name)) { msg.statusCode = 404; msg.payload = 'not found'; return msg; }\ntry {\n  msg.payload = fs.readFileSync(path.join(dir, name));\n  msg.headers = {'content-type': 'text/csv; charset=utf-8',\n                 'content-disposition': 'attachment; filename=\"' + name + '\"'};\n} catch (e) { msg.statusCode = 404; msg.payload = 'not found'; }\nreturn msg;\n",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [
+            {
+                "var": "fs",
+                "module": "fs"
+            },
+            {
+                "var": "path",
+                "module": "path"
+            }
+        ],
+        "x": 400,
+        "y": 1030,
+        "wires": [
+            [
+                "t28-logs-resp"
+            ]
+        ]
+    },
+    {
+        "id": "t28-logs-resp",
+        "type": "http response",
+        "z": "fab151ee2c393443",
+        "name": "",
+        "statusCode": "",
+        "headers": {},
+        "x": 630,
+        "y": 1000,
+        "wires": []
+    },
+    {
+        "id": "t28-glance-group",
+        "type": "ui-group",
+        "name": "Air quality at a glance",
+        "page": "b043ca0d7e94ee40",
+        "width": "12",
+        "height": "1",
+        "order": 1,
+        "showTitle": true,
+        "className": "",
+        "visible": "true",
+        "disabled": "false",
+        "groupType": "default"
+    },
+    {
+        "id": "t28-glance-fn",
+        "type": "function",
+        "z": "fab151ee2c393443",
+        "name": "Board light, gauge values, notifications",
+        "func": "// Board light mirrors the LEDs in src/main.cpp updateIndicators():\n//  red = ventilation alarm (CO2 >= 1000 ppm or temp >= 30 C, 3 samples in a row)\n//  green = STCC4 and BMP280 readings valid; yellow = a sensor reading missing\n//  (the light widget also turns yellow after 75 s without data).\n// Gauge bands (single reading) and dashboard notifications:\nconst BANDS = {\n  co2:  {label: 'CO₂', unit: 'ppm', bands: [[-Infinity, 'yellow', 'below outdoor level: check sensor'],\n         [350, 'green', 'good'], [800, 'yellow', 'getting stuffy: consider ventilating'], [1000, 'red', 'ventilate now']]},\n  temp: {label: 'Temperature', unit: '°C', bands: [[-Infinity, 'red', 'too cold'], [10, 'yellow', 'cool'],\n         [16, 'green', 'comfortable'], [27, 'yellow', 'warm'], [30, 'red', 'too hot']]},\n  rh:   {label: 'Humidity', unit: '%', bands: [[-Infinity, 'red', 'very dry'], [20, 'yellow', 'dry'],\n         [30, 'green', 'comfortable'], [60, 'yellow', 'humid'], [70, 'red', 'very humid']]}\n};\nconst COLORS = {green: '#22c55e', yellow: '#eab308', red: '#ef4444'};\nconst level = (key, v) => { let hit = null; for (const b of BANDS[key].bands) if (v >= b[0]) hit = b; return hit; };\n\nconst p = msg.payload;\nif (!p || p.schema_version !== 1 || p.device_id !== 'T28-main' || !p.measurements || !p.sensor_status) return null;\nconst m = p.measurements, s = p.sensor_status;\nconst airOK = typeof s.stcc4_valid === 'boolean' ? s.stcc4_valid\n    : s.stcc4_read_ok === true && s.stcc4_status_flags === 0;\nconst bmpOK = s.bmp280_read_ok === true;\nconst temp = airOK && Number.isFinite(m.temperature_c) ? m.temperature_c\n    : bmpOK && Number.isFinite(m.bmp280_temp_c) ? m.bmp280_temp_c : null;\nconst values = {\n  co2: airOK && Number.isFinite(m.co2_ppm) ? m.co2_ppm : null,\n  temp: Number.isFinite(temp) ? Math.round(temp * 10) / 10 : null,\n  rh: airOK && Number.isFinite(m.humidity_pct) ? Math.round(m.humidity_pct * 10) / 10 : null\n};\nconst state = p.ventilation?.alert === true ? 'red' : airOK && bmpOK ? 'green' : 'yellow';\nconst why = state === 'red' ? 'Ventilate: CO₂ or temperature over threshold'\n    : state === 'green' ? 'Normal: all sensors OK'\n    : !airOK ? 'Check: CO₂ sensor reading unavailable' : 'Check: BMP280 reading unavailable';\n\n// Notify when a reading moves into a different band (skips \"still green\" on first message).\nconst last = context.get('levels') || {};\nconst notes = [];\nlet worst = 'green';\nfor (const key of Object.keys(values)) {\n  if (values[key] === null) continue;\n  const b = level(key, values[key]);\n  if (b[1] === 'red' || (b[1] === 'yellow' && worst === 'green')) worst = b[1];\n  if (last[key] !== b[1] && !(last[key] === undefined && b[1] === 'green')) {\n    const info = BANDS[key];\n    notes.push((b[1] === 'green' ? '✅ ' : b[1] === 'yellow' ? '⚠️ ' : '🚨 ') +\n      info.label + ' ' + values[key] + ' ' + info.unit + ': ' + b[2]);\n  }\n  last[key] = b[1];\n}\ncontext.set('levels', last);\nconst note = notes.length ? {payload: notes.join(' · '), ui_update: {color: COLORS[worst], displayTime: worst === 'green' ? 4 : 8}} : null;\n\nreturn [\n  values.co2 !== null ? {payload: values.co2} : null,\n  values.temp !== null ? {payload: values.temp} : null,\n  {payload: {state, why, seq: p.seq, at: Date.now()}},\n  values.rh !== null ? {payload: values.rh} : null,\n  note\n];\n",
+        "outputs": 5,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 420,
+        "y": 1120,
+        "wires": [
+            [
+                "t28-gauge-co2"
+            ],
+            [
+                "t28-gauge-temp"
+            ],
+            [
+                "t28-board-light"
+            ],
+            [
+                "t28-gauge-rh"
+            ],
+            [
+                "t28-notify"
+            ]
+        ]
+    },
+    {
+        "id": "t28-board-light",
+        "type": "ui-template",
+        "z": "fab151ee2c393443",
+        "group": "t28-glance-group",
+        "page": "",
+        "ui": "",
+        "name": "Board light (same rule as LEDs)",
+        "order": 1,
+        "width": "3",
+        "height": "4",
+        "head": "",
+        "format": "<template>\n  <div class=\"t28-light\">\n    <div class=\"t28-dot\" :style=\"{ background: color, boxShadow: '0 0 18px ' + color }\"></div>\n    <div>\n      <div class=\"t28-title\">{{ title }}</div>\n      <div class=\"t28-sub\">{{ detail }}</div>\n    </div>\n  </div>\n</template>\n\n<script>\nexport default {\n  data () { return { now: Date.now(), timer: null } },\n  computed: {\n    st () { return this.msg && this.msg.payload && this.msg.payload.state ? this.msg.payload : null },\n    stale () { return !this.st || this.now - this.st.at > 75000 },\n    color () {\n      if (this.stale) return '#eab308'\n      return { red: '#ef4444', yellow: '#eab308', green: '#22c55e' }[this.st.state]\n    },\n    title () {\n      if (this.stale) return 'YELLOW'\n      return this.st.state.toUpperCase()\n    },\n    detail () {\n      if (!this.st) return 'Waiting for the first reading'\n      if (this.stale) return 'No telemetry for over 75 s: device or network offline'\n      return this.st.why + ' · #' + this.st.seq\n    }\n  },\n  mounted () { this.timer = setInterval(() => { this.now = Date.now() }, 1000) },\n  unmounted () { clearInterval(this.timer) }\n}\n</script>\n\n<style scoped>\n.t28-light { display: flex; align-items: center; gap: 18px; padding: 12px 4px; }\n.t28-dot { width: 64px; height: 64px; border-radius: 50%; flex: none; transition: background .3s; }\n.t28-title { font-size: 1.6rem; font-weight: 700; letter-spacing: .05em; }\n.t28-sub { opacity: .8; }\n</style>\n",
+        "storeOutMessages": true,
+        "passthru": false,
+        "resendOnRefresh": true,
+        "templateScope": "local",
+        "className": "",
+        "x": 720,
+        "y": 1080,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "t28-gauge-co2",
+        "type": "ui-gauge",
+        "z": "fab151ee2c393443",
+        "name": "",
+        "group": "t28-glance-group",
+        "order": 2,
+        "width": "3",
+        "height": "4",
+        "gtype": "gauge-34",
+        "gstyle": "rounded",
+        "title": "CO₂",
+        "alwaysShowTitle": true,
+        "floatingTitlePosition": "top-left",
+        "units": "ppm",
+        "icon": "",
+        "prefix": "",
+        "suffix": "",
+        "segments": [
+            {
+                "from": 300,
+                "color": "#eab308"
+            },
+            {
+                "from": 350,
+                "color": "#22c55e"
+            },
+            {
+                "from": 800,
+                "color": "#eab308"
+            },
+            {
+                "from": 1000,
+                "color": "#ef4444"
+            }
+        ],
+        "min": 300,
+        "max": 2000,
+        "sizeThickness": 16,
+        "sizeGap": 4,
+        "sizeKeyThickness": 8,
+        "styleRounded": true,
+        "styleGlow": false,
+        "className": "",
+        "value": "payload",
+        "valueType": "msg",
+        "x": 700,
+        "y": 1120,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "t28-gauge-temp",
+        "type": "ui-gauge",
+        "z": "fab151ee2c393443",
+        "name": "",
+        "group": "t28-glance-group",
+        "order": 3,
+        "width": "3",
+        "height": "4",
+        "gtype": "gauge-34",
+        "gstyle": "rounded",
+        "title": "Temperature",
+        "alwaysShowTitle": true,
+        "floatingTitlePosition": "top-left",
+        "units": "°C",
+        "icon": "",
+        "prefix": "",
+        "suffix": "",
+        "segments": [
+            {
+                "from": 0,
+                "color": "#ef4444"
+            },
+            {
+                "from": 10,
+                "color": "#eab308"
+            },
+            {
+                "from": 16,
+                "color": "#22c55e"
+            },
+            {
+                "from": 27,
+                "color": "#eab308"
+            },
+            {
+                "from": 30,
+                "color": "#ef4444"
+            }
+        ],
+        "min": 0,
+        "max": 40,
+        "sizeThickness": 16,
+        "sizeGap": 4,
+        "sizeKeyThickness": 8,
+        "styleRounded": true,
+        "styleGlow": false,
+        "className": "",
+        "value": "payload",
+        "valueType": "msg",
+        "x": 700,
+        "y": 1160,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "t28-glance-comment",
+        "type": "comment",
+        "z": "fab151ee2c393443",
+        "name": "Gauges: red/yellow/green bands; a notification pops up when a reading changes band. Board light = same rule as the LEDs",
+        "info": "",
+        "x": 360,
+        "y": 1060,
+        "wires": []
+    },
+    {
+        "id": "t28-gauge-rh",
+        "type": "ui-gauge",
+        "z": "fab151ee2c393443",
+        "name": "",
+        "group": "t28-glance-group",
+        "order": 4,
+        "width": "3",
+        "height": "4",
+        "gtype": "gauge-34",
+        "gstyle": "rounded",
+        "title": "Relative humidity",
+        "alwaysShowTitle": true,
+        "floatingTitlePosition": "top-left",
+        "units": "%",
+        "icon": "",
+        "prefix": "",
+        "suffix": "",
+        "segments": [
+            {
+                "from": 0,
+                "color": "#ef4444"
+            },
+            {
+                "from": 20,
+                "color": "#eab308"
+            },
+            {
+                "from": 30,
+                "color": "#22c55e"
+            },
+            {
+                "from": 60,
+                "color": "#eab308"
+            },
+            {
+                "from": 70,
+                "color": "#ef4444"
+            }
+        ],
+        "min": 0,
+        "max": 100,
+        "sizeThickness": 16,
+        "sizeGap": 4,
+        "sizeKeyThickness": 8,
+        "styleRounded": true,
+        "styleGlow": false,
+        "className": "",
+        "value": "payload",
+        "valueType": "msg",
+        "x": 700,
+        "y": 1200,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "t28-notify",
+        "type": "ui-notification",
+        "z": "fab151ee2c393443",
+        "ui": "a15d2225dfd5edb3",
+        "position": "top right",
+        "colorDefault": false,
+        "color": "#eab308",
+        "displayTime": "8",
+        "showCountdown": true,
+        "outputs": 1,
+        "allowDismiss": true,
+        "dismissText": "Close",
+        "allowConfirm": false,
+        "confirmText": "Confirm",
+        "raw": false,
+        "className": "",
+        "name": "Band-change notification",
+        "x": 720,
+        "y": 1240,
+        "wires": [
+            []
+        ]
+    }
+]

@@ -1,0 +1,4 @@
+# Automatic HTTPS. SITE_HOST is e.g. 34-12-56-78.sslip.io (your server IP with dashes).
+{$SITE_HOST} {
+    reverse_proxy node-red:1880
+}
