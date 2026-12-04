@@ -57,7 +57,7 @@ The script:
 The first `gcloud compute ssh` asks to create an SSH key: press Enter to accept the defaults (an empty passphrase is fine). At the end the script prints three addresses:
 
 - Editor: `https://<SITE_HOST>/`
-- Dashboard: `https://<SITE_HOST>/t28/workshop`
+- Dashboard: `https://<SITE_HOST>/t28/workshop` (live) and `https://<SITE_HOST>/t28/history` (past data from the CSV files)
 - CSV: `https://<SITE_HOST>/csv`
 
 Caddy needs about a minute to obtain the HTTPS certificate. Log in as `admin` with the password you chose.

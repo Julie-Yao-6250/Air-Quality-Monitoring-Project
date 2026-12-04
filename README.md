@@ -5,7 +5,7 @@ An ESP32 measures CO₂, temperature, humidity and air pressure in a workshop. W
 ```
 STCC4 + SHT41 ─┐
 BMP280 ────────┼─ I²C ─ ESP32 ── Wi-Fi, MQTT over TLS :8883 ──▶ EMQX ──TLS──▶ Node-RED (Google Cloud e2-micro)
-ATECC608A ─────┘          │                                                     ├─ Dashboard  /t28/workshop
+ATECC608A ─────┘          │                                                     ├─ Dashboard  /t28/workshop · /t28/history
                  OLED · LEDs · buzzer (local alarm, works without network)      ├─ CSV logs   /csv
                                                                                  └─ Editor     /
 ```
@@ -19,7 +19,7 @@ ATECC608A ─────┘          │                                       
 | `include/project_config.h` | Pins, topics, timings and alarm thresholds (most settings live here) |
 | `include/boot_provision.h`, `include/credentials.h` | USB serial setup; stores Wi-Fi and MQTT credentials in NVS |
 | `include/broker_ca.h` | Public root certificate used to verify the broker (DigiCert Global Root G2) |
-| `node-red/T28-Workshop-Dashboard.json` | Node-RED flow: dashboard, gauges, notifications, CSV logging, CSV download page |
+| `node-red/T28-Workshop-Dashboard.json` | Node-RED flow: live dashboard, History page, gauges, notifications, CSV logging, CSV download page |
 | `node-red/cloud/` | Docker deployment (Node-RED + Caddy HTTPS) and the one-command Google Cloud script |
 | `node-red/local-dashboard.md` | Running the same flow on a laptop (development, demo fallback) |
 | `docs/cloud-deployment-gcp.md` | Google Cloud deployment, EMQX accounts, phone access, troubleshooting |
@@ -55,6 +55,7 @@ I²C runs on SDA 21 / SCL 22 at 100 kHz. Power the board from a 5 V wall adapter
 | New CSV file | Daily at local midnight (America/Los_Angeles) | `TZ` in `node-red/cloud/docker-compose.yml` |
 | Dashboard "no data" warning (light turns yellow) | After 75 s without telemetry | Trigger node "75 s since last reading" and the Board light template in the flow |
 | Trend charts | Last 1 hour (history resets when Node-RED restarts) | The four chart nodes in the flow |
+| History page | Loaded from the CSV files when you pick a range or press Refresh (not live) | Function node "Load history from CSV" (`RANGES`, `GAP_MS`, `MAX_POINTS`) |
 | MQTT reconnect | 1 s, doubling to a maximum of 30 s | `maintainNetwork()` in `src/main.cpp` |
 | Serial setup window after reset | 8 s | `provisioning.open(8000)` in `src/main.cpp` |
 
@@ -100,6 +101,7 @@ pio device monitor -e esp32dev
 
 - Deploy or redeploy: see [docs/cloud-deployment-gcp.md](docs/cloud-deployment-gcp.md). One command (`node-red/cloud/gcp-deploy.sh`) creates an Always Free e2-micro VM and starts Node-RED behind HTTPS.
 - Dashboard `/t28/workshop`: a board light that follows the same rule as the LEDs, CO₂ / temperature / humidity gauges with red, yellow and green bands, a pop-up notification whenever a reading changes band, latest values, device status, and one-hour trend charts.
+- History `/t28/history`: reads the CSV files back. Pick the last 3 h, 6 h, 12 h, 1 day or 3 days, or any logged day, to see CO₂, temperature, humidity and pressure as line charts (longer ranges are averaged into at most 720 points per line; missing data shows as a break in the line). Two tables list, for that range, every ventilation alert (warning or ventilate: start, end, duration, peak CO₂ and temperature, cause) and every disconnection (more than 75 s without telemetry: last reading, back online, missed readings, and whether the board restarted or lost the network). Each viewer's selection only changes their own screen.
 - CSV `/csv`: one file per day, `t28-telemetry-YYYY-MM-DD.csv`, plus `t28-status-events.csv` for online/offline events. Each row has the UTC time, the local time with its offset (for example `2026-12-04T09:10:47-08:00`) and the zone (`PST`/`PDT`). Columns include `seq` (+1 every 30 s) and `uptime_s`, so gaps or reboots during unattended runs are easy to spot.
 - The editor, dashboard and CSV page all require a login and are served only over HTTPS.
 - Teammates: see [docs/team-access.md](docs/team-access.md). Live addresses and passwords are shared privately, never in this repository.

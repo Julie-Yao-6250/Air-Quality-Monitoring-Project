@@ -26,13 +26,14 @@ Grading criteria for the Week 10 demo: **end-to-end system works live, security 
 
 ### A3. Next-morning check (about 10 minutes)
 
-1. Download the CSV files from `/csv`.
-2. Check:
+1. Open the dashboard **History** page, pick **12 h** (or the overnight date), and screenshot the charts and the two tables. The Disconnections table lists every gap of more than 75 s and says whether the board restarted.
+2. Download the CSV files from `/csv`.
+3. Check:
    - `seq` is continuous (+1 every 30 s). A gap means the device was offline or a publish failed.
    - `uptime_s` never drops back to 0 unexpectedly (that means the ESP32 restarted: power loss or brownout).
    - The share of rows with `stcc4_valid = true` (shows whether the power supply is stable).
    - The number of offline/online events in `t28-status-events.csv`.
-3. Plot overnight CO₂ in a spreadsheet and keep a screenshot as evidence of continuous operation.
+4. Keep the History screenshots (or a spreadsheet plot) as evidence of continuous operation.
 
 Quick summary (column 5 = `seq`, column 13 = `stcc4_valid`):
 

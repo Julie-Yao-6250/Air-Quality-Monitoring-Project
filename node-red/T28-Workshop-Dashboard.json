@@ -12,8 +12,12 @@
         "name": "T28 Workshop",
         "path": "/t28",
         "appIcon": "",
-        "includeClientData": false,
-        "acceptsClientConfig": [],
+        "includeClientData": true,
+        "acceptsClientConfig": [
+            "ui-template",
+            "ui-chart",
+            "ui-table"
+        ],
         "showPathInSidebar": false,
         "headerContent": "page",
         "navigationStyle": "default",
@@ -1247,5 +1251,444 @@
         "wires": [
             []
         ]
+    },
+    {
+        "id": "t28-hist-page",
+        "type": "ui-page",
+        "name": "History",
+        "ui": "a15d2225dfd5edb3",
+        "path": "/history",
+        "icon": "chart-timeline-variant",
+        "layout": "grid",
+        "theme": "d38efbf7ab7cb4f5",
+        "breakpoints": [
+            {
+                "name": "Default",
+                "px": 0,
+                "cols": 3
+            },
+            {
+                "name": "Tablet",
+                "px": 576,
+                "cols": 6
+            },
+            {
+                "name": "Small Desktop",
+                "px": 768,
+                "cols": 9
+            },
+            {
+                "name": "Desktop",
+                "px": 1024,
+                "cols": 12
+            }
+        ],
+        "order": 2,
+        "className": "",
+        "visible": "true",
+        "disabled": "false"
+    },
+    {
+        "id": "t28-hist-g-range",
+        "type": "ui-group",
+        "name": "Time range",
+        "page": "t28-hist-page",
+        "width": 12,
+        "height": 1,
+        "order": 1,
+        "showTitle": true,
+        "className": "",
+        "visible": "true",
+        "disabled": "false",
+        "groupType": "default",
+        "keepLoaded": false,
+        "tab": ""
+    },
+    {
+        "id": "t28-hist-g-charts",
+        "type": "ui-group",
+        "name": "Readings",
+        "page": "t28-hist-page",
+        "width": 12,
+        "height": 1,
+        "order": 2,
+        "showTitle": true,
+        "className": "",
+        "visible": "true",
+        "disabled": "false",
+        "groupType": "default",
+        "keepLoaded": false,
+        "tab": ""
+    },
+    {
+        "id": "t28-hist-g-alerts",
+        "type": "ui-group",
+        "name": "Ventilation alerts (warning / ventilate)",
+        "page": "t28-hist-page",
+        "width": 12,
+        "height": 1,
+        "order": 3,
+        "showTitle": true,
+        "className": "",
+        "visible": "true",
+        "disabled": "false",
+        "groupType": "default",
+        "keepLoaded": false,
+        "tab": ""
+    },
+    {
+        "id": "t28-hist-g-drops",
+        "type": "ui-group",
+        "name": "Disconnections (no data for over 75 s)",
+        "page": "t28-hist-page",
+        "width": 12,
+        "height": 1,
+        "order": 4,
+        "showTitle": true,
+        "className": "",
+        "visible": "true",
+        "disabled": "false",
+        "groupType": "default",
+        "keepLoaded": false,
+        "tab": ""
+    },
+    {
+        "id": "t28-hist-picker",
+        "type": "ui-template",
+        "z": "fab151ee2c393443",
+        "group": "t28-hist-g-range",
+        "page": "",
+        "ui": "",
+        "name": "History range picker",
+        "order": 1,
+        "width": "12",
+        "height": "0",
+        "head": "",
+        "format": "<template>\n  <div class=\"t28-hist\">\n    <div class=\"t28-row\">\n      <v-btn v-for=\"r in ranges\" :key=\"r.key\" size=\"small\" class=\"mr-2 mb-2\"\n             :variant=\"isRange(r.key) ? 'flat' : 'outlined'\" color=\"primary\"\n             @click=\"load({ range: r.key })\">{{ r.text }}</v-btn>\n      <select class=\"t28-day mb-2\" :value=\"sel.day || ''\" @change=\"pickDay($event)\">\n        <option value=\"\" disabled>Pick a day…</option>\n        <option v-for=\"d in days\" :key=\"d\" :value=\"d\">{{ d }}</option>\n      </select>\n      <v-btn size=\"small\" variant=\"text\" class=\"mb-2\" @click=\"load(sel)\">↻ Refresh</v-btn>\n    </div>\n    <div class=\"t28-sum\" v-if=\"s\">\n      <b>{{ s.label }}</b> · {{ s.window }} · {{ s.readings }} readings\n      <span v-if=\"s.co2Avg !== null\"> · CO₂ avg {{ s.co2Avg }} ppm, max {{ s.co2Max }} ppm</span>\n      <span v-if=\"s.tempMax !== null\"> · max {{ s.tempMax }} °C</span>\n      · {{ s.alerts }} ventilation alert{{ s.alerts === 1 ? '' : 's' }}\n      · {{ s.drops }} disconnection{{ s.drops === 1 ? '' : 's' }}\n      <div class=\"t28-note\" v-if=\"s.averaged\">Chart points are {{ s.averaged }}-minute averages; the tables use every reading.</div>\n    </div>\n    <div class=\"t28-sum\" v-else>Loading…</div>\n  </div>\n</template>\n\n<script>\nexport default {\n  data () {\n    return {\n      ranges: [\n        { key: '3h', text: '3 h' }, { key: '6h', text: '6 h' }, { key: '12h', text: '12 h' },\n        { key: '1d', text: '1 day' }, { key: '3d', text: '3 days' }\n      ],\n      sel: { range: '3h' }\n    }\n  },\n  computed: {\n    s () { return this.msg && this.msg.payload && this.msg.payload.selected ? this.msg.payload : null },\n    days () { return this.s ? this.s.days : [] }\n  },\n  watch: {\n    s (v) { if (v) this.sel = v.selected }\n  },\n  methods: {\n    isRange (k) { return this.sel.range === k },\n    load (sel) { this.sel = sel; this.send({ payload: sel }) },\n    pickDay (e) { if (e.target.value) this.load({ day: e.target.value }) }\n  },\n  mounted () { this.load({ range: '3h' }) }\n}\n</script>\n\n<style scoped>\n.t28-hist { padding: 4px 2px; }\n.t28-row { display: flex; flex-wrap: wrap; align-items: center; }\n.t28-day { border: 1px solid #197063; border-radius: 4px; padding: 3px 8px; margin-right: 8px; color: inherit; background: transparent; }\n.t28-sum { font-size: 0.9rem; opacity: 0.9; margin-top: 2px; }\n.t28-note { font-size: 0.8rem; opacity: 0.7; }\n</style>\n",
+        "storeOutMessages": true,
+        "passthru": false,
+        "resendOnRefresh": true,
+        "templateScope": "local",
+        "className": "",
+        "x": 200,
+        "y": 980,
+        "wires": [
+            [
+                "t28-hist-load"
+            ]
+        ]
+    },
+    {
+        "id": "t28-hist-load",
+        "type": "function",
+        "z": "fab151ee2c393443",
+        "name": "Load history from CSV",
+        "func": "// Reads the CSV logs for the selected time range and feeds the History page.\n// Input:  msg.payload = { range: '3h' | '6h' | '12h' | '1d' | '3d' }  or  { day: 'YYYY-MM-DD' }\n// Outputs: 1 range picker summary, 2-5 charts (CO2, temperature, humidity, pressure),\n//          6 ventilation alert table, 7 disconnection table.\nconst dir = env.get('T28_LOG_DIR') || '/data/logs';\nconst tz = env.get('TZ') || 'America/Los_Angeles';\nconst RANGES = { '3h': 3, '6h': 6, '12h': 12, '1d': 24, '3d': 72 };\nconst GAP_MS = 75000;          // same \"no telemetry\" rule as the live board light\nconst MAX_POINTS = 720;        // per chart line; longer ranges are averaged into buckets\nconst req = (msg.payload && typeof msg.payload === 'object') ? msg.payload : {};\nconst now = Date.now();\n\nconst dayOf = t => new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).format(t);\nconst clock = t => new Intl.DateTimeFormat('en-US', { timeZone: tz, month: 'short', day: 'numeric',\n    hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }).format(t);\nconst zone = t => new Intl.DateTimeFormat('en-US', { timeZone: tz, timeZoneName: 'short' })\n    .formatToParts(t).find(x => x.type === 'timeZoneName').value;\nconst num = v => (v === undefined || v === null || v === '' || !isFinite(+v)) ? null : +v;\nconst dur = ms => {\n    const s = Math.round(ms / 1000);\n    if (s < 60) return s + ' s';\n    if (s < 3600) return Math.floor(s / 60) + ' min ' + (s % 60) + ' s';\n    return Math.floor(s / 3600) + ' h ' + Math.floor((s % 3600) / 60) + ' min';\n};\n\nfunction readCsv (file) {\n    let text;\n    try { text = fs.readFileSync(path.join(dir, file), 'utf8'); } catch (e) { return []; }\n    const lines = text.split('\\n').filter(l => l.trim());\n    if (!lines.length) return [];\n    const idx = {};\n    lines[0].split(',').forEach((h, i) => { idx[h.trim()] = i; });\n    return lines.slice(1).map(l => {\n        const c = l.split(',');\n        const o = {};\n        for (const k in idx) o[k] = c[idx[k]];\n        o.t = Date.parse(o.received_utc);\n        return o;\n    }).filter(o => isFinite(o.t));\n}\n\nlet files = [];\ntry { files = fs.readdirSync(dir); } catch (e) { /* no logs yet */ }\nconst days = files.map(f => /^t28-telemetry-(\\d{4}-\\d{2}-\\d{2})\\.csv$/.exec(f)).filter(Boolean).map(m => m[1]).sort();\n\n// Work out the time window and which daily files cover it.\nlet start = null, end = null, label, wanted, selected;\nif (typeof req.day === 'string' && /^\\d{4}-\\d{2}-\\d{2}$/.test(req.day)) {\n    wanted = [req.day];\n    selected = { day: req.day };\n    label = req.day;\n    if (req.day === dayOf(now)) end = now;          // today: can still be offline right now\n} else {\n    const key = RANGES[req.range] ? req.range : '3h';\n    selected = { range: key };\n    end = now;\n    start = now - RANGES[key] * 3600e3;\n    label = 'Last ' + key.replace('h', ' h').replace('d', ' day' + (key === '1d' ? '' : 's'));\n    const set = new Set();\n    for (let t = start; t < end; t += 3 * 3600e3) set.add(dayOf(t));\n    set.add(dayOf(end));\n    wanted = [...set];\n}\n\nconst inWindow = r => (start === null || r.t >= start) && (end === null || r.t <= end);\nconst rows = [];\nfor (const d of wanted) for (const r of readCsv('t28-telemetry-' + d + '.csv')) if (inWindow(r)) rows.push(r);\nrows.sort((a, b) => a.t - b.t);\nconst status = readCsv('t28-status-events.csv').filter(inWindow);\n\n// ---- Chart lines (averaged into buckets, broken where data is missing) ----\nconst keys = {\n    co2: r => (r.stcc4_valid === 'true' ? num(r.co2_ppm) : null),\n    temp: r => num(r.temperature_c),\n    rh: r => num(r.humidity_pct),\n    pres: r => num(r.pressure_hpa)\n};\nconst digits = { co2: 0, temp: 2, rh: 1, pres: 2 };\nconst lines = { co2: [], temp: [], rh: [], pres: [] };\nconst first = rows.length ? rows[0].t : 0;\nconst last = rows.length ? rows[rows.length - 1].t : 0;\nconst span = (end || last) - (start || first);\nconst bucketMs = Math.max(30000, Math.ceil(span / MAX_POINTS / 30000) * 30000);\nlet cur = null;\nconst flush = () => {\n    if (!cur) return;\n    const x = Math.round(cur.ts / cur.n);\n    for (const k in keys) {\n        if (cur[k].n) {\n            const f = Math.pow(10, digits[k]);\n            lines[k].push({ x, y: Math.round(cur[k].s / cur[k].n * f) / f });\n        }\n    }\n    cur = null;\n};\nfor (let i = 0; i < rows.length; i++) {\n    const r = rows[i];\n    if (i && r.t - rows[i - 1].t > GAP_MS) {\n        flush();\n        for (const k in keys) lines[k].push({ x: rows[i - 1].t + 1000, y: null });   // gap in the line\n    }\n    const b = Math.floor(r.t / bucketMs);\n    if (cur && cur.b !== b) flush();\n    if (!cur) {\n        cur = { b, ts: 0, n: 0 };\n        for (const k in keys) cur[k] = { s: 0, n: 0 };\n    }\n    cur.ts += r.t; cur.n++;\n    for (const k in keys) {\n        const v = keys[k](r);\n        if (v !== null) { cur[k].s += v; cur[k].n++; }\n    }\n}\nflush();\n\n// ---- Ventilation alerts: runs of 'warning' / 'ventilate' rows ----\nconst alerts = [];\nlet run = null;\nconst closeRun = endT => {\n    const co2Hit = run.level === 'ventilate' ? 1000 : 800;\n    const reason = (run.peakCo2 !== null && run.peakCo2 >= co2Hit) ? 'CO₂ ≥ ' + co2Hit + ' ppm'\n        : 'Temperature ≥ ' + (run.level === 'ventilate' ? 30 : 27) + ' °C';\n    alerts.push({\n        Level: run.level === 'ventilate' ? '🔴 Ventilate' : '🟡 Warning',\n        Start: clock(run.start),\n        End: endT === null ? 'still active' : clock(endT),\n        Duration: dur((endT === null ? run.last : endT) - run.start),\n        'Peak CO₂ (ppm)': run.peakCo2 === null ? '' : run.peakCo2,\n        'Peak temp (°C)': run.peakTemp === null ? '' : run.peakTemp,\n        Cause: reason\n    });\n    run = null;\n};\nfor (const r of rows) {\n    const s = r.ventilation_state;\n    if (s === 'warning' || s === 'ventilate') {\n        if (!run) run = { start: r.t, level: s, peakCo2: null, peakTemp: null, last: r.t };\n        if (s === 'ventilate') run.level = 'ventilate';\n        const c = keys.co2(r), t = keys.temp(r);\n        if (c !== null && (run.peakCo2 === null || c > run.peakCo2)) run.peakCo2 = c;\n        if (t !== null && (run.peakTemp === null || t > run.peakTemp)) run.peakTemp = t;\n        run.last = r.t;\n    } else if (run) {\n        closeRun(r.t);\n    }\n}\nif (run) closeRun(null);\nalerts.reverse();   // newest first\n\n// ---- Disconnections: gaps of more than 75 s between telemetry rows ----\nconst drops = [];\nfor (let i = 1; i < rows.length; i++) {\n    const a = rows[i - 1], b = rows[i];\n    const gap = b.t - a.t;\n    if (gap <= GAP_MS) continue;\n    const restarted = num(b.uptime_s) !== null && num(a.uptime_s) !== null && num(b.uptime_s) < num(a.uptime_s);\n    const offline = status.some(s => s.status === 'offline' && s.t >= a.t && s.t <= b.t);\n    const missed = restarted ? Math.max(0, Math.round(gap / 30000) - 1)\n        : Math.max(0, (num(b.seq) || 0) - (num(a.seq) || 0) - 1);\n    drops.push({\n        'Last reading': clock(a.t),\n        'Back online': clock(b.t),\n        Duration: dur(gap),\n        'Missed readings': missed,\n        Cause: restarted ? 'Board restarted (power loss, reset or brownout)'\n            : offline ? 'Board lost Wi-Fi/MQTT (broker reported offline)'\n                : 'No data reached the server (network, broker or server restart)'\n    });\n}\nif (end !== null && rows.length && end - last > GAP_MS) {\n    const offline = status.some(s => s.status === 'offline' && s.t >= last);\n    drops.push({\n        'Last reading': clock(last),\n        'Back online': 'still offline',\n        Duration: dur(end - last),\n        'Missed readings': Math.max(0, Math.round((end - last) / 30000) - 1),\n        Cause: offline ? 'Board lost Wi-Fi/MQTT (broker reported offline)' : 'No data since then'\n    });\n}\ndrops.reverse();\n\n// ---- Summary for the range picker ----\nconst co2s = rows.map(keys.co2).filter(v => v !== null);\nconst temps = rows.map(keys.temp).filter(v => v !== null);\nconst from = start !== null ? start : first;\nconst to = end !== null ? end : last;\nconst summary = {\n    selected,\n    days: days.slice().reverse(),\n    label,\n    window: rows.length || start !== null ? clock(from) + ' – ' + clock(to) + ' ' + zone(to) : 'no data for this day',\n    readings: rows.length,\n    co2Avg: co2s.length ? Math.round(co2s.reduce((s, v) => s + v, 0) / co2s.length) : null,\n    co2Max: co2s.length ? Math.max(...co2s) : null,\n    tempMax: temps.length ? Math.max(...temps) : null,\n    alerts: alerts.length,\n    drops: drops.length,\n    averaged: bucketMs > 30000 ? Math.round(bucketMs / 60000 * 10) / 10 : 0\n};\nnode.status({ fill: 'green', shape: 'dot', text: label + ': ' + rows.length + ' rows' });\n\nconst out = (payload, topic) => ({ payload, topic, _client: msg._client });\nreturn [\n    out(summary),\n    out(lines.co2, 'CO₂ (ppm)'),\n    out(lines.temp, 'Temperature (°C)'),\n    out(lines.rh, 'Humidity (%)'),\n    out(lines.pres, 'Pressure (hPa)'),\n    out(alerts),\n    out(drops)\n];\n",
+        "outputs": 7,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [
+            {
+                "var": "fs",
+                "module": "fs"
+            },
+            {
+                "var": "path",
+                "module": "path"
+            }
+        ],
+        "x": 440,
+        "y": 980,
+        "wires": [
+            [
+                "t28-hist-picker"
+            ],
+            [
+                "t28-hist-co2"
+            ],
+            [
+                "t28-hist-temp"
+            ],
+            [
+                "t28-hist-rh"
+            ],
+            [
+                "t28-hist-pres"
+            ],
+            [
+                "t28-hist-alerts"
+            ],
+            [
+                "t28-hist-drops"
+            ]
+        ]
+    },
+    {
+        "id": "t28-hist-co2",
+        "type": "ui-chart",
+        "z": "fab151ee2c393443",
+        "group": "t28-hist-g-charts",
+        "name": "CO₂ history",
+        "label": "CO₂ (ppm)",
+        "order": 1,
+        "chartType": "line",
+        "category": "topic",
+        "categoryType": "msg",
+        "xAxisLabel": "",
+        "xAxisProperty": "x",
+        "xAxisPropertyType": "property",
+        "xAxisType": "time",
+        "xAxisFormat": "",
+        "xAxisFormatType": "auto",
+        "xmin": "",
+        "xmax": "",
+        "yAxisLabel": "",
+        "yAxisProperty": "y",
+        "yAxisPropertyType": "property",
+        "ymin": "",
+        "ymax": "",
+        "bins": 10,
+        "action": "replace",
+        "stackSeries": false,
+        "pointShape": "circle",
+        "pointRadius": 0,
+        "showLegend": false,
+        "removeOlder": "",
+        "removeOlderUnit": "3600",
+        "removeOlderPoints": "",
+        "colors": [
+            "#197063"
+        ],
+        "textColor": [
+            "#666666"
+        ],
+        "textColorDefault": true,
+        "gridColor": [
+            "#e5e5e5"
+        ],
+        "gridColorDefault": true,
+        "width": 6,
+        "height": 4,
+        "className": "",
+        "interpolation": "linear",
+        "x": 760,
+        "y": 940,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "t28-hist-temp",
+        "type": "ui-chart",
+        "z": "fab151ee2c393443",
+        "group": "t28-hist-g-charts",
+        "name": "Temperature history",
+        "label": "Temperature (°C)",
+        "order": 2,
+        "chartType": "line",
+        "category": "topic",
+        "categoryType": "msg",
+        "xAxisLabel": "",
+        "xAxisProperty": "x",
+        "xAxisPropertyType": "property",
+        "xAxisType": "time",
+        "xAxisFormat": "",
+        "xAxisFormatType": "auto",
+        "xmin": "",
+        "xmax": "",
+        "yAxisLabel": "",
+        "yAxisProperty": "y",
+        "yAxisPropertyType": "property",
+        "ymin": "",
+        "ymax": "",
+        "bins": 10,
+        "action": "replace",
+        "stackSeries": false,
+        "pointShape": "circle",
+        "pointRadius": 0,
+        "showLegend": false,
+        "removeOlder": "",
+        "removeOlderUnit": "3600",
+        "removeOlderPoints": "",
+        "colors": [
+            "#c2410c"
+        ],
+        "textColor": [
+            "#666666"
+        ],
+        "textColorDefault": true,
+        "gridColor": [
+            "#e5e5e5"
+        ],
+        "gridColorDefault": true,
+        "width": 6,
+        "height": 4,
+        "className": "",
+        "interpolation": "linear",
+        "x": 760,
+        "y": 980,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "t28-hist-rh",
+        "type": "ui-chart",
+        "z": "fab151ee2c393443",
+        "group": "t28-hist-g-charts",
+        "name": "Humidity history",
+        "label": "Relative humidity (%)",
+        "order": 3,
+        "chartType": "line",
+        "category": "topic",
+        "categoryType": "msg",
+        "xAxisLabel": "",
+        "xAxisProperty": "x",
+        "xAxisPropertyType": "property",
+        "xAxisType": "time",
+        "xAxisFormat": "",
+        "xAxisFormatType": "auto",
+        "xmin": "",
+        "xmax": "",
+        "yAxisLabel": "",
+        "yAxisProperty": "y",
+        "yAxisPropertyType": "property",
+        "ymin": "",
+        "ymax": "",
+        "bins": 10,
+        "action": "replace",
+        "stackSeries": false,
+        "pointShape": "circle",
+        "pointRadius": 0,
+        "showLegend": false,
+        "removeOlder": "",
+        "removeOlderUnit": "3600",
+        "removeOlderPoints": "",
+        "colors": [
+            "#2563eb"
+        ],
+        "textColor": [
+            "#666666"
+        ],
+        "textColorDefault": true,
+        "gridColor": [
+            "#e5e5e5"
+        ],
+        "gridColorDefault": true,
+        "width": 6,
+        "height": 4,
+        "className": "",
+        "interpolation": "linear",
+        "x": 760,
+        "y": 1020,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "t28-hist-pres",
+        "type": "ui-chart",
+        "z": "fab151ee2c393443",
+        "group": "t28-hist-g-charts",
+        "name": "Pressure history",
+        "label": "Air pressure (hPa)",
+        "order": 4,
+        "chartType": "line",
+        "category": "topic",
+        "categoryType": "msg",
+        "xAxisLabel": "",
+        "xAxisProperty": "x",
+        "xAxisPropertyType": "property",
+        "xAxisType": "time",
+        "xAxisFormat": "",
+        "xAxisFormatType": "auto",
+        "xmin": "",
+        "xmax": "",
+        "yAxisLabel": "",
+        "yAxisProperty": "y",
+        "yAxisPropertyType": "property",
+        "ymin": "",
+        "ymax": "",
+        "bins": 10,
+        "action": "replace",
+        "stackSeries": false,
+        "pointShape": "circle",
+        "pointRadius": 0,
+        "showLegend": false,
+        "removeOlder": "",
+        "removeOlderUnit": "3600",
+        "removeOlderPoints": "",
+        "colors": [
+            "#7c3aed"
+        ],
+        "textColor": [
+            "#666666"
+        ],
+        "textColorDefault": true,
+        "gridColor": [
+            "#e5e5e5"
+        ],
+        "gridColorDefault": true,
+        "width": 6,
+        "height": 4,
+        "className": "",
+        "interpolation": "linear",
+        "x": 760,
+        "y": 1060,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "t28-hist-alerts",
+        "type": "ui-table",
+        "z": "fab151ee2c393443",
+        "group": "t28-hist-g-alerts",
+        "name": "Ventilation alert table",
+        "label": "",
+        "order": 1,
+        "width": 12,
+        "height": 0,
+        "maxrows": 10,
+        "passthru": false,
+        "autocols": true,
+        "showSearch": true,
+        "deselect": true,
+        "selectionType": "none",
+        "columns": [],
+        "mobileBreakpoint": "sm",
+        "mobileBreakpointType": "defaults",
+        "action": "replace",
+        "className": "",
+        "x": 760,
+        "y": 1100,
+        "wires": []
+    },
+    {
+        "id": "t28-hist-drops",
+        "type": "ui-table",
+        "z": "fab151ee2c393443",
+        "group": "t28-hist-g-drops",
+        "name": "Disconnection table",
+        "label": "",
+        "order": 1,
+        "width": 12,
+        "height": 0,
+        "maxrows": 10,
+        "passthru": false,
+        "autocols": true,
+        "showSearch": true,
+        "deselect": true,
+        "selectionType": "none",
+        "columns": [],
+        "mobileBreakpoint": "sm",
+        "mobileBreakpointType": "defaults",
+        "action": "replace",
+        "className": "",
+        "x": 760,
+        "y": 1140,
+        "wires": []
     }
 ]
