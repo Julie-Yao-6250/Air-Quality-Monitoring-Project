@@ -1,6 +1,6 @@
 # Smart Workshop Air Quality and Ventilation Monitor (CS 147, Team 28)
-Danial Bakhytov
-Julie Yao
+- Danial Bakhytov
+- Julie Yao
 
 An ESP32 measures CO₂, temperature, humidity and air pressure in a workshop. When CO₂ or temperature stays too high, the board turns on a red LED and beeps to ask for ventilation. Readings go over MQTT with TLS to an EMQX broker. A Node-RED server on Google Cloud shows a live dashboard, raises dashboard notifications, and writes every reading to a CSV log, so the system keeps running when no laptop is connected.
 
